@@ -13,6 +13,9 @@ export interface CsvViewerState {
     sorting: SortingState
     advancedFilters: boolean
     pageSize: number
+    dropdownLabelsActive: boolean
+    maxUniqueValues: number
+    dropdownFilters: Record<string, string[]>
     // actions
     setRawText: (text: string) => void
     setFileName: (name: string | null) => void
@@ -24,6 +27,10 @@ export interface CsvViewerState {
     setSorting: (sorting: SortingState) => void
     setAdvancedFilters: (v: boolean) => void
     setPageSize: (size: number) => void
+    setDropdownLabelsActive: (v: boolean) => void
+    setMaxUniqueValues: (n: number) => void
+    setDropdownFilters: (filters: Record<string, string[]>) => void
+    toggleDropdownFilter: (column: string, value: string) => void
     loadText: (text: string, name?: string) => void
     clearData: () => void
 }
@@ -42,6 +49,9 @@ export const useCsvViewerStore = create<CsvViewerState>()(
             sorting: [],
             advancedFilters: false,
             pageSize: 25,
+            dropdownLabelsActive: false,
+            maxUniqueValues: 10,
+            dropdownFilters: {},
 
             // ── Actions ─────────────────────────────────────
             setRawText: (rawText) => set({ rawText }),
@@ -54,6 +64,17 @@ export const useCsvViewerStore = create<CsvViewerState>()(
             setSorting: (sorting) => set({ sorting }),
             setAdvancedFilters: (advancedFilters) => set({ advancedFilters }),
             setPageSize: (pageSize) => set({ pageSize }),
+            setDropdownLabelsActive: (dropdownLabelsActive) => set({ dropdownLabelsActive }),
+            setMaxUniqueValues: (maxUniqueValues) => set({ maxUniqueValues }),
+            setDropdownFilters: (dropdownFilters) => set({ dropdownFilters }),
+            toggleDropdownFilter: (column, value) =>
+                set((state) => {
+                    const current = state.dropdownFilters[column] ?? []
+                    const next = current.includes(value)
+                        ? current.filter((v) => v !== value)
+                        : [...current, value]
+                    return { dropdownFilters: { ...state.dropdownFilters, [column]: next } }
+                }),
 
             loadText: (rawText, fileName) =>
                 set({
@@ -63,6 +84,7 @@ export const useCsvViewerStore = create<CsvViewerState>()(
                     columnFilters: [],
                     sorting: [],
                     globalFilter: "",
+                    dropdownFilters: {},
                 }),
 
             clearData: () =>
@@ -73,6 +95,7 @@ export const useCsvViewerStore = create<CsvViewerState>()(
                     columnFilters: [],
                     columnVisibility: {},
                     sorting: [],
+                    dropdownFilters: {},
                 }),
         }),
         {
@@ -89,6 +112,9 @@ export const useCsvViewerStore = create<CsvViewerState>()(
                 sorting: state.sorting,
                 advancedFilters: state.advancedFilters,
                 pageSize: state.pageSize,
+                dropdownLabelsActive: state.dropdownLabelsActive,
+                maxUniqueValues: state.maxUniqueValues,
+                dropdownFilters: state.dropdownFilters,
             }),
         }
     )

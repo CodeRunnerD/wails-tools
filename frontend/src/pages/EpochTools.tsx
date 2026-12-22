@@ -7,7 +7,7 @@ import { Label } from "@/components/ui/label"
 import { Badge } from "@/components/ui/badge"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { DatePickerTime } from "@/components/ui/date-picker-time"
-import { Clock, Copy } from "lucide-react"
+import { Clock, Copy, Check, AlertCircle } from "lucide-react"
 
 type TimeUnit = "seconds" | "milliseconds" | "nanoseconds"
 
@@ -55,6 +55,7 @@ export default function EpochTools() {
   
   const [convertedDate, setConvertedDate] = useState("")
   const [convertedTimestamp, setConvertedTimestamp] = useState("")
+  const [copiedEpoch, setCopiedEpoch] = useState(false)
 
   // Update current epoch every second
   useEffect(() => {
@@ -210,7 +211,7 @@ export default function EpochTools() {
       const adjustedDate = new Date(date.getTime() - (dateTimezone * 60 * 60 * 1000))
       const timestampSeconds = Math.floor(adjustedDate.getTime() / 1000)
       const timestampMilliseconds = adjustedDate.getTime()
-      const timestampNanoseconds = adjustedDate.getTime() * 1000000
+      const timestampNanoseconds = (BigInt(adjustedDate.getTime()) * BigInt(1_000_000)).toString()
       
       const gmtFormatted = adjustedDate.toUTCString()
       const localFormatted = date.toLocaleString('en-US', { 
@@ -227,7 +228,7 @@ export default function EpochTools() {
       const result = {
         seconds: timestampSeconds.toString(),
         milliseconds: timestampMilliseconds.toString(),
-        nanoseconds: timestampNanoseconds.toString(),
+        nanoseconds: timestampNanoseconds,
         gmt: gmtFormatted,
         local: localFormatted
       }
@@ -243,14 +244,8 @@ export default function EpochTools() {
   }
 
   return (
-    <div className="container mx-auto p-6 max-w-7xl space-y-6">
-      {/* Header */}
-      <div className="text-center space-y-2">
-        <h1 className="text-3xl font-bold tracking-tight">Epoch Tools</h1>
-        <p className="text-muted-foreground">Convert between timestamps and human-readable dates</p>
-      </div>
-
-      {/* Current Unix Epoch - Destacado */}
+    <div className="space-y-6">
+      {/* Current Unix Epoch */}
       <Card className="border-2">
         <CardContent className="pt-6">
           <div className="flex flex-col items-center justify-center space-y-3">
@@ -259,16 +254,20 @@ export default function EpochTools() {
               <span className="font-medium">Current Unix Epoch Time</span>
             </div>
             <div className="flex items-center gap-3">
-              <Badge variant="outline" className="text-3xl font-mono px-6 py-3">
+              <output className="font-mono text-3xl font-medium tabular-nums tracking-tight px-6 py-3 rounded-full border border-input text-foreground">
                 {currentEpoch}
-              </Badge>
+              </output>
               <Button
                 variant="outline"
                 size="icon"
-                onClick={() => copyToClipboard(currentEpoch.toString())}
+                onClick={() => {
+                  copyToClipboard(currentEpoch.toString())
+                  setCopiedEpoch(true)
+                  setTimeout(() => setCopiedEpoch(false), 2000)
+                }}
                 title="Copy to clipboard"
               >
-                <Copy className="h-4 w-4" />
+                {copiedEpoch ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
               </Button>
             </div>
           </div>
@@ -300,7 +299,7 @@ export default function EpochTools() {
               />
               {timestampError && (
                 <p className="text-xs text-destructive flex items-start gap-1">
-                  <span>⚠️</span>
+                  <AlertCircle className="h-3.5 w-3.5 shrink-0 mt-0.5" />
                   <span>{timestampError}</span>
                 </p>
               )}
@@ -313,17 +312,14 @@ export default function EpochTools() {
 
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-2">
-                <Label htmlFor="timestamp-unit" className="text-xs">Unit</Label>
-                <Select value={timestampUnit} onValueChange={(v) => setTimestampUnit(v as TimeUnit)} disabled>
-                  <SelectTrigger id="timestamp-unit" className="h-9">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="seconds">Seconds</SelectItem>
-                    <SelectItem value="milliseconds">Milliseconds</SelectItem>
-                    <SelectItem value="nanoseconds">Nanoseconds</SelectItem>
-                  </SelectContent>
-                </Select>
+                <Label className="text-xs">Unit</Label>
+                <div
+                  className="h-9 px-3 flex items-center rounded-md border border-input bg-muted/50 text-sm text-muted-foreground cursor-default select-none capitalize"
+                  title="Auto-detected from digit count"
+                  aria-label={`Unit: ${timestampUnit}, auto-detected from digit count`}
+                >
+                  {timestampUnit}
+                </div>
               </div>
 
               <div className="space-y-2">

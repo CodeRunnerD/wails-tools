@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Separator } from "@/components/ui/separator"
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip"
-import { FileJson, ChevronLeft, ChevronRight, Check, Copy, CheckCheck, GitMerge, AlertCircle } from "lucide-react"
+import { FileJson, ChevronLeft, ChevronRight, Check, Copy, CheckCheck, GitMerge, AlertCircle, X } from "lucide-react"
 import { useTheme } from "@/components/theme-provider"
 
 const STORAGE_KEY_LEFT = "textDiff_left"
@@ -290,6 +290,8 @@ export default function TextDiff() {
   const [activeTab, setActiveTab] = useState("input")
   const [mergeHunks, setMergeHunks] = useState<MergeHunk[]>([])
   const [copiedMerge, setCopiedMerge] = useState(false)
+  const [clearLeftConfirm, setClearLeftConfirm] = useState(false)
+  const [clearRightConfirm, setClearRightConfirm] = useState(false)
 
   // Check if both texts are valid JSON
   const isLeftJSON = useMemo(() => isValidJSON(leftText), [leftText])
@@ -357,11 +359,11 @@ export default function TextDiff() {
   const getLineStyle = (type: DiffType) => {
     switch (type) {
       case "added":
-        return "bg-green-500/10 border-l-4 border-green-500"
+        return "bg-green-500/10"
       case "removed":
-        return "bg-red-500/10 border-l-4 border-red-500"
+        return "bg-red-500/10"
       case "modified":
-        return "bg-yellow-500/10 border-l-4 border-yellow-500"
+        return "bg-yellow-500/10"
       default:
         return "bg-background"
     }
@@ -381,29 +383,46 @@ export default function TextDiff() {
   }
 
   return (
-    <div className="container mx-auto p-6 space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight">Text Diff</h1>
-          <p className="text-muted-foreground">Compare two texts side by side</p>
-        </div>
-        {canUseJsonMode && (
-          <div className="flex items-center gap-3">
-            <Badge variant="outline" className="gap-2">
-              <FileJson className="h-4 w-4" />
-              JSON detected
-            </Badge>
+    <div className="space-y-6">
+      <div className="flex items-center gap-3 justify-end">
+          {canUseJsonMode && (
+            <>
+              <Badge variant="outline" className="gap-2">
+                <FileJson className="h-4 w-4" />
+                JSON detected
+              </Badge>
+              <Button
+                variant={jsonMode ? "default" : "outline"}
+                onClick={() => setJsonMode(!jsonMode)}
+                className="gap-2"
+              >
+                <FileJson className="h-4 w-4" />
+                JSON mode is {jsonMode ? "ON" : "OFF"}
+              </Button>
+            </>
+          )}
+          {activeTab === "input" ? (
             <Button
-              variant={jsonMode ? "default" : "outline"}
-              onClick={() => setJsonMode(!jsonMode)}
-              className="gap-2"
+              onClick={() => {
+                setIsComparing(true)
+                setActiveTab("comparison")
+              }}
+              size="lg"
             >
-              <FileJson className="h-4 w-4" />
-              JSON mode is {jsonMode ? "ON" : "OFF"}
+              Compare Texts
             </Button>
-          </div>
-        )}
-      </div>
+          ) : (
+            <Button
+              onClick={() => {
+                setIsComparing(false)
+                setActiveTab("input")
+              }}
+              variant="outline"
+            >
+              Back to Edit
+            </Button>
+          )}
+        </div>
 
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
         <TabsList className="sr-only">
@@ -417,12 +436,31 @@ export default function TextDiff() {
               <CardHeader>
                 <CardTitle className="flex items-center justify-between">
                   Original Text
-                  {isLeftJSON && (
-                    <Badge variant="secondary" className="gap-1">
-                      <FileJson className="h-3 w-3" />
-                      JSON
-                    </Badge>
-                  )}
+                  <div className="flex items-center gap-2">
+                    {isLeftJSON && (
+                      <Badge variant="secondary" className="gap-1">
+                        <FileJson className="h-3 w-3" />
+                        JSON
+                      </Badge>
+                    )}
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className={clearLeftConfirm ? "h-6 px-1.5 text-destructive hover:text-destructive text-xs" : "h-6 w-6 p-0 text-muted-foreground hover:text-foreground"}
+                      onClick={() => {
+                        if (!clearLeftConfirm) {
+                          setClearLeftConfirm(true)
+                          setTimeout(() => setClearLeftConfirm(false), 3000)
+                          return
+                        }
+                        setLeftText("")
+                        setClearLeftConfirm(false)
+                      }}
+                      title={clearLeftConfirm ? "Click again to confirm" : "Clear"}
+                    >
+                      {clearLeftConfirm ? <span>Clear?</span> : <X className="h-3.5 w-3.5" />}
+                    </Button>
+                  </div>
                 </CardTitle>
                 <CardDescription>Enter or paste the original text</CardDescription>
               </CardHeader>
@@ -452,12 +490,31 @@ export default function TextDiff() {
               <CardHeader>
                 <CardTitle className="flex items-center justify-between">
                   Modified Text
-                  {isRightJSON && (
-                    <Badge variant="secondary" className="gap-1">
-                      <FileJson className="h-3 w-3" />
-                      JSON
-                    </Badge>
-                  )}
+                  <div className="flex items-center gap-2">
+                    {isRightJSON && (
+                      <Badge variant="secondary" className="gap-1">
+                        <FileJson className="h-3 w-3" />
+                        JSON
+                      </Badge>
+                    )}
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className={clearRightConfirm ? "h-6 px-1.5 text-destructive hover:text-destructive text-xs" : "h-6 w-6 p-0 text-muted-foreground hover:text-foreground"}
+                      onClick={() => {
+                        if (!clearRightConfirm) {
+                          setClearRightConfirm(true)
+                          setTimeout(() => setClearRightConfirm(false), 3000)
+                          return
+                        }
+                        setRightText("")
+                        setClearRightConfirm(false)
+                      }}
+                      title={clearRightConfirm ? "Click again to confirm" : "Clear"}
+                    >
+                      {clearRightConfirm ? <span>Clear?</span> : <X className="h-3.5 w-3.5" />}
+                    </Button>
+                  </div>
                 </CardTitle>
                 <CardDescription>Enter or paste the modified text</CardDescription>
               </CardHeader>
@@ -484,17 +541,6 @@ export default function TextDiff() {
             </Card>
           </div>
 
-          <div className="flex justify-center">
-            <Button
-              onClick={() => {
-                setIsComparing(true)
-                setActiveTab("comparison")
-              }}
-              size="lg"
-            >
-              Compare Texts
-            </Button>
-          </div>
         </TabsContent>
 
         <TabsContent value="comparison" className="space-y-4">
@@ -604,10 +650,18 @@ export default function TextDiff() {
                           >
                             {/* Conflict header */}
                             <div className={`flex items-center justify-between px-4 py-1 text-xs font-semibold ${isResolved ? "bg-green-500/5" : "bg-amber-500/5"}`}>
-                              <span className="text-muted-foreground">
-                                {isResolved
-                                  ? `✓ Resolved — using ${hunk.decision === "left" ? "Original" : "Modified"}`
-                                  : "⚡ Conflict — choose a version"}
+                              <span className="flex items-center gap-1.5 text-muted-foreground">
+                                {isResolved ? (
+                                  <>
+                                    <Check className="h-3.5 w-3.5 shrink-0" />
+                                    {`Resolved — using ${hunk.decision === "left" ? "Original" : "Modified"}`}
+                                  </>
+                                ) : (
+                                  <>
+                                    <AlertCircle className="h-3.5 w-3.5 shrink-0" />
+                                    Conflict — choose a version
+                                  </>
+                                )}
                               </span>
                               {isResolved && (
                                 <Button size="sm" variant="ghost" className="h-5 text-xs px-2 text-muted-foreground" onClick={() => decideMergeHunk(hunk.id, null)}>
@@ -765,17 +819,6 @@ export default function TextDiff() {
             </CardContent>
           </Card>
 
-          <div className="flex justify-center">
-            <Button
-              onClick={() => {
-                setIsComparing(false)
-                setActiveTab("input")
-              }}
-              variant="outline"
-            >
-              Back to Edit
-            </Button>
-          </div>
         </TabsContent>
       </Tabs>
     </div>

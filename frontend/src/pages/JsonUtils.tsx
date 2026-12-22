@@ -33,6 +33,7 @@ export default function JsonUtils() {
   const [isValid, setIsValid] = useState(false)
   const [showSuccess, setShowSuccess] = useState(false)
   const [isJsonString, setIsJsonString] = useState(false)
+  const [copied, setCopied] = useState(false)
 
   const getMonacoTheme = () => {
     if (theme === "system") {
@@ -124,7 +125,7 @@ export default function JsonUtils() {
 
       // Try common fixes
       let fixed = textToFix
-        .replace(/'/g, '"') // Replace single quotes with double quotes
+        .replace(/'([^']*)'/g, '"$1"') // Replace single-quoted strings (not apostrophes)
         .replace(/,(\s*[}\]])/g, '$1') // Remove trailing commas
         .replace(/([{,]\s*)(\w+):/g, '$1"$2":') // Quote unquoted keys
         .replace(/("[^"]*")(\s*)("[^"]*")/g, '$1:$3') // Fix missing colons between strings
@@ -202,6 +203,8 @@ export default function JsonUtils() {
 
   const copyToClipboard = () => {
     navigator.clipboard.writeText(jsonText)
+    setCopied(true)
+    setTimeout(() => setCopied(false), 2000)
   }
 
   const jsonToString = () => {
@@ -274,11 +277,7 @@ export default function JsonUtils() {
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between">
-        <div>
-          <h2 className="text-2xl font-bold">JSON Utils</h2>
-          <p className="text-muted-foreground">Validate, format, and manipulate JSON</p>
-        </div>
+      <div className="flex justify-end">
         <Badge variant="outline">Auto-saved</Badge>
       </div>
 
@@ -299,11 +298,9 @@ export default function JsonUtils() {
       )}
 
       {showSuccess && (
-        <Alert className="border-green-500 bg-green-50 dark:bg-green-950">
-          <Check className="h-4 w-4 text-green-600 dark:text-green-400" />
-          <AlertDescription className="text-green-600 dark:text-green-400">
-            ✓ JSON is valid!
-          </AlertDescription>
+        <Alert>
+          <Check className="h-4 w-4" />
+          <AlertDescription>JSON is valid</AlertDescription>
         </Alert>
       )}
 
@@ -342,8 +339,8 @@ export default function JsonUtils() {
             </Button>
             <Separator orientation="vertical" className="h-6" />
             <Button variant="outline" onClick={copyToClipboard}>
-              <Copy className="h-4 w-4 mr-2" />
-              Copy
+              {copied ? <Check className="h-4 w-4 mr-2" /> : <Copy className="h-4 w-4 mr-2" />}
+              {copied ? "Copied!" : "Copy"}
             </Button>
           </>
         )}
@@ -357,8 +354,8 @@ export default function JsonUtils() {
             </Button>
             <Separator orientation="vertical" className="h-6" />
             <Button variant="outline" onClick={copyToClipboard}>
-              <Copy className="h-4 w-4 mr-2" />
-              Copy
+              {copied ? <Check className="h-4 w-4 mr-2" /> : <Copy className="h-4 w-4 mr-2" />}
+              {copied ? "Copied!" : "Copy"}
             </Button>
           </>
         )}
@@ -383,8 +380,8 @@ export default function JsonUtils() {
               automaticLayout: true,
               tabSize: 2,
               wordWrap: "on",
-              formatOnPaste: true,
-              formatOnType: true,
+              formatOnPaste: false,
+              formatOnType: false,
             }}
           />
         </CardContent>

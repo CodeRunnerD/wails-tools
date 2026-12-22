@@ -7,6 +7,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { useTheme } from "@/components/theme-provider"
 import {
   Copy,
+  Check,
   Download,
   Upload,
   Trash2,
@@ -49,6 +50,15 @@ const LANGUAGES = [
   { value: "plaintext", label: "Plain Text" },
 ]
 
+const LANGUAGE_EXTENSIONS: Record<string, string> = {
+  javascript: "js", typescript: "ts", python: "py", java: "java",
+  csharp: "cs", cpp: "cpp", c: "c", go: "go", rust: "rs",
+  php: "php", ruby: "rb", swift: "swift", kotlin: "kt",
+  json: "json", html: "html", css: "css", scss: "scss",
+  xml: "xml", yaml: "yml", markdown: "md", sql: "sql",
+  shell: "sh", dockerfile: "dockerfile", plaintext: "txt",
+}
+
 export default function CodeEditor() {
   const { theme } = useTheme()
   const [code, setCode] = useState(() => {
@@ -61,6 +71,8 @@ export default function CodeEditor() {
     return parseInt(localStorage.getItem(STORAGE_FONTSIZE_KEY) || "14")
   })
   const [isFullscreen, setIsFullscreen] = useState(false)
+  const [copied, setCopied] = useState(false)
+  const [clearConfirm, setClearConfirm] = useState(false)
   const [selectedCharCount, setSelectedCharCount] = useState(0)
   const [autoDetected, setAutoDetected] = useState(false)
 
@@ -93,14 +105,22 @@ export default function CodeEditor() {
 
   const handleCopy = () => {
     navigator.clipboard.writeText(code)
+    setCopied(true)
+    setTimeout(() => setCopied(false), 2000)
   }
 
   const handleClear = () => {
+    if (!clearConfirm) {
+      setClearConfirm(true)
+      setTimeout(() => setClearConfirm(false), 3000)
+      return
+    }
     setCode("")
+    setClearConfirm(false)
   }
 
   const handleDownload = () => {
-    const extension = LANGUAGES.find(l => l.value === language)?.value || "txt"
+    const extension = LANGUAGE_EXTENSIONS[language] ?? "txt"
     const blob = new Blob([code], { type: "text/plain" })
     const url = URL.createObjectURL(blob)
     const a = document.createElement("a")
@@ -167,13 +187,8 @@ export default function CodeEditor() {
   const editorHeight = isFullscreen ? "calc(100vh - 200px)" : "600px"
 
   return (
-    <div className="container mx-auto p-6 max-w-7xl space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight">Code Editor</h1>
-          <p className="text-muted-foreground">Full-featured code editor with syntax highlighting</p>
-        </div>
-        <div className="flex items-center gap-2">
+    <div className="space-y-6">
+      <div className="flex items-center gap-2 justify-end">
           {autoDetected && (
             <Badge variant="secondary" className="gap-1.5">
               <Wand2 className="h-3.5 w-3.5" />
@@ -185,7 +200,6 @@ export default function CodeEditor() {
             {LANGUAGES.find(l => l.value === language)?.label}
           </Badge>
         </div>
-      </div>
 
       <Card>
         <CardHeader>
@@ -251,16 +265,16 @@ export default function CodeEditor() {
                 size="sm"
                 onClick={handleCopy}
               >
-                <Copy className="h-4 w-4 mr-2" />
-                Copy
+                {copied ? <Check className="h-4 w-4 mr-2" /> : <Copy className="h-4 w-4 mr-2" />}
+                {copied ? "Copied!" : "Copy"}
               </Button>
               <Button
-                variant="outline"
+                variant={clearConfirm ? "destructive" : "outline"}
                 size="sm"
                 onClick={handleClear}
               >
                 <Trash2 className="h-4 w-4 mr-2" />
-                Clear
+                {clearConfirm ? "Confirm?" : "Clear"}
               </Button>
               <Button
                 variant="outline"

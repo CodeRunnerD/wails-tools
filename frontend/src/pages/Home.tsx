@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { FileText, Clock, Braces, Code, Table2 } from "lucide-react"
 
 const tools = [
@@ -38,13 +38,6 @@ const tools = [
 export default function Home() {
   return (
     <div className="space-y-6">
-      <div>
-        <h2 className="text-3xl font-bold tracking-tight">Welcome to Modern Tools</h2>
-        <p className="text-muted-foreground mt-2">
-          A collection of developer utilities to make your work easier
-        </p>
-      </div>
-
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
         {tools.map((tool) => {
           const Icon = tool.icon
@@ -58,9 +51,6 @@ export default function Home() {
                   </div>
                   <CardDescription>{tool.description}</CardDescription>
                 </CardHeader>
-                <CardContent>
-                  <p className="text-sm text-muted-foreground">Click to open →</p>
-                </CardContent>
               </Card>
             </Link>
           )
