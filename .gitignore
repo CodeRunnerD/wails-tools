@@ -2,3 +2,14 @@ build/bin
 node_modules
 frontend/dist
 .env.kanban
+
+# OS junk
+.DS_Store
+
+# AI tooling / skill assets (not project code)
+.agents/
+.atl/
+.claude/
+.impeccable/
+.tool-versions
+skills-lock.json
