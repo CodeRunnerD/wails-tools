@@ -14,7 +14,7 @@ import (
 var assets embed.FS
 
 func main() {
-	const version="1.0.0"
+	const version="1.0.1"
 	// Create an instance of the app structure
 	app := NewApp()
 
